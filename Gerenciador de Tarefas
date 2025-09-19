@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Gerenciador de Tarefas</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f2f5;
+      padding: 30px;
+      max-width: 600px;
+      margin: auto;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    .form-control {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      font-size: 1em;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 1em;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    .tarefa {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+      background: white;
+      padding: 10px;
+      border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .tarefa input[type="checkbox"] {
+      margin-right: 10px;
+    }
+
+    .tarefa.concluida {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+
+    .actions {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📋 Lista de Tarefas</h1>
+
+  <div class="form-control">
+    <input type="text" id="inputTarefa" placeholder="Digite uma nova tarefa...">
+    <button onclick="adicionarTarefa()">Adicionar</button>
+  </div>
+
+  <div id="listaTarefas"></div>
+
+  <div class="actions">
+    <button onclick="removerConcluidas()">Remover Concluídas</button>
+    <button onclick="listarPendentes()">Listar Pendentes</button>
+  </div>
+
+  <script>
+    let tarefas = [];
+
+    function atualizarLista(tarefasParaMostrar = tarefas) {
+      const lista = document.getElementById("listaTarefas");
+      lista.innerHTML = "";
+
+      if (tarefasParaMostrar.length === 0) {
+        lista.innerHTML = "<p>✅ Nenhuma tarefa para mostrar.</p>";
+        return;
+      }
+
+      tarefasParaMostrar.forEach((tarefa, index) => {
+        const div = document.createElement("div");
+        div.className = "tarefa" + (tarefa.concluida ? " concluida" : "");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = tarefa.concluida;
+        checkbox.onchange = () => {
+          tarefa.concluida = checkbox.checked;
+          atualizarLista();
+        };
+
+        const descricao = document.createElement("span");
+        descricao.textContent = tarefa.descricao;
+
+        div.appendChild(checkbox);
+        div.appendChild(descricao);
+        lista.appendChild(div);
+      });
+    }
+
+    function adicionarTarefa() {
+      const input = document.getElementById("inputTarefa");
+      const descricao = input.value.trim();
+
+      if (descricao === "") {
+        alert("⚠️ Por favor, insira uma descrição.");
+        return;
+      }
+
+      tarefas.push({ descricao: descricao, concluida: false });
+      input.value = "";
+      atualizarLista();
+    }
+
+    function removerConcluidas() {
+      tarefas = tarefas.filter(tarefa => !tarefa.concluida);
+      atualizarLista();
+    }
+
+    function listarPendentes() {
+      const pendentes = tarefas.filter(tarefa => !tarefa.concluida);
+      atualizarLista(pendentes);
+    }
+
+    // Inicializa a interface
+    atualizarLista();
+  </script>
+
+</body>
+</html>
